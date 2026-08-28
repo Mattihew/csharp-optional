@@ -1,11 +1,12 @@
 namespace Optional;
 
-internal class ValueOptional<T>(T value) : IOptional<T> where T : notnull
+internal readonly struct ValueOptional<T>(T value) : IOptional<T> where T : notnull
 {
     public IOptional<TResult> Select<TResult>(Func<T, TResult?> selector) =>
         Optional.OfNullable(selector(value));
     public IOptional<TResult> SelectOptional<TResult>(Func<T, IOptional<TResult>> selector) => selector(value);
-    
+    public IEnumerable<TResult> SelectMany<TResult>(Func<T, IEnumerable<TResult>> selector) => selector(value);
+
     public IOptional<T> Where(Func<T, bool> predicate) => predicate(value) ? this : new EmptyOptional<T>();
     
     public T Single() => value;
@@ -20,6 +21,8 @@ internal class ValueOptional<T>(T value) : IOptional<T> where T : notnull
 
     public IEnumerable<T> AsEnumerable() => [value];
     public override int GetHashCode() => value.GetHashCode();
+    public bool Equals(IOptional<T>? other) => other?.Contains(value) ?? false;
+    public override bool Equals(object? obj) => obj is IOptional<T> other && Equals(other);
     
     public static implicit operator T(ValueOptional<T> optional) => optional.Single();
 }
